@@ -1,0 +1,10 @@
+flowchart LR
+    M["Exorcism Manifest JSON or MCP stdio"] --> Z["parseExorcismManifest (Zod Schema)"]
+    Z --> R["applyMigrationRecipe (request, moment, lodash, manual-audit)"]
+    Z --> I["checkContainerIsolation (docker info probe)"]
+    R --> P["Unified Diff Patches (dryRun default, --apply optional)"]
+    I -->|"Daemon active"| V1["verified_in_container (--network=none --cap-drop=ALL)"]
+    I -->|"Daemon inactive"| V2["unavailable (host execution disabled)"]
+    P --> OUT["Markdown Report or --json Output"]
+    V1 --> OUT
+    V2 --> OUT

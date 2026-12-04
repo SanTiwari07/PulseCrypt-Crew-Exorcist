@@ -153,4 +153,6 @@ Unit tests in [tests/unit/exorcist.test.ts](tests/unit/exorcist.test.ts) verify 
 - **Pattern scope:** Complex dynamic wrappers around `request`, advanced `moment` plugin chains, or multi-argument `lodash` helpers beyond documented patterns require manual code updates after reviewing emitted diffs.
 - **Container dependency:** Automated runtime test execution inside an isolated container requires an active Docker Engine daemon on the host machine.
 
-Built by [Sanskar Tiwari](https://github.com/SanTiwari07) and Shambhavi Patil. Visual tokens and attributions are listed in [docs/ATTRIBUTIONS.md](docs/ATTRIBUTIONS.md). Released under the [MIT License](LICENSE).
+- **Contributors:** [Sanskar Tiwari](https://github.com/SanTiwari07), [Shambhavi Patil](https://github.com/Shambhavi500)
+- **Attributions:** [docs/ATTRIBUTIONS.md](docs/ATTRIBUTIONS.md)
+- **License:** [MIT License](LICENSE)

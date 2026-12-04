@@ -59,13 +59,37 @@ export function applyMigrationRecipe(
       let updated = original;
 
       if (path.basename(file) === "package.json") {
-        updated = original.replace(/\s*"request":\s*"[^"]+",?\r?\n?/g, "\n");
-      } else if (original.includes("require(\"request\")") || original.includes("require('request')")) {
-        updated = original
-          .replace(/const\s+\w+\s*=\s*require\(["']request["']\);\r?\n?/g, "")
-          .replace(
-            /function\s+(\w+)\(([^)]*)\)\s*\{[\s\S]*?request\([^)]+\)[\s\S]*?\}/m,
-            `async function $1(url) {
+        try {
+          const pkg = JSON.parse(original) as {
+            dependencies?: Record<string, string>;
+            devDependencies?: Record<string, string>;
+          };
+          if (pkg.dependencies?.request) delete pkg.dependencies.request;
+          if (pkg.devDependencies?.request) delete pkg.devDependencies.request;
+          updated = JSON.stringify(pkg, null, 2) + "\n";
+        } catch {
+          updated = original;
+        }
+      } else if (original.includes('require("request")') || original.includes("require('request')")) {
+        let stripped = original.replace(/const\s+\w+\s*=\s*require\(["']request["']\);\r?\n?/g, "");
+        const fnMatch = /function\s+(\w+)\s*\([^)]*\)\s*\{/.exec(stripped);
+        if (fnMatch) {
+          const fnStart = fnMatch.index;
+          const openBraceIdx = stripped.indexOf("{", fnStart);
+          let depth = 0;
+          let fnEnd = -1;
+          for (let i = openBraceIdx; i < stripped.length; i++) {
+            if (stripped[i] === "{") depth++;
+            else if (stripped[i] === "}") {
+              depth--;
+              if (depth === 0) {
+                fnEnd = i;
+                break;
+              }
+            }
+          }
+          if (fnEnd !== -1 && stripped.slice(fnStart, fnEnd + 1).includes("request(")) {
+            const replacementFn = `async function ${fnMatch[1]}(url) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 5000);
   try {
@@ -75,8 +99,11 @@ export function applyMigrationRecipe(
   } finally {
     clearTimeout(timer);
   }
-}`
-          );
+}`;
+            stripped = stripped.slice(0, fnStart).trimStart() + replacementFn + stripped.slice(fnEnd + 1);
+          }
+        }
+        updated = stripped;
       }
 
       if (updated !== original) {

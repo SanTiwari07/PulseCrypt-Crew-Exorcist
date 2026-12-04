@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Exorcist Unit Gate on Save",
+  "description": "Re-run Exorcist migration and safety unit tests when source files change.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["src/**/*.ts"]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "npm run test"
+  }
+}

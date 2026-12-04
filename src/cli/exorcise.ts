@@ -10,6 +10,7 @@ function parseArgs(argv: string[]) {
   let manifestPath = "";
   let targetDir = process.cwd();
   let apply = false;
+  let jsonOutput = false;
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -19,17 +20,19 @@ function parseArgs(argv: string[]) {
       targetDir = argv[++i];
     } else if (arg === "--apply") {
       apply = true;
+    } else if (arg === "--json") {
+      jsonOutput = true;
     }
   }
 
-  return { manifestPath, targetDir, apply };
+  return { manifestPath, targetDir, apply, jsonOutput };
 }
 
 function main() {
-  const { manifestPath, targetDir, apply } = parseArgs(process.argv.slice(2));
+  const { manifestPath, targetDir, apply, jsonOutput } = parseArgs(process.argv.slice(2));
   if (!manifestPath) {
     console.error(
-      "Usage: exorcise --manifest <pulsecrypt-manifest.json> [--target <dir>] [--apply]"
+      "Usage: exorcise --manifest <pulsecrypt-manifest.json> [--target <dir>] [--apply] [--json]"
     );
     process.exit(1);
   }
@@ -40,6 +43,12 @@ function main() {
   const manifest = parseExorcismManifest(raw);
   const isolation = checkContainerIsolation();
   const recipe = applyMigrationRecipe(absTarget, manifest.targetPackage.name, apply);
+
+  if (jsonOutput) {
+    console.log(JSON.stringify({ manifest, isolation, recipe, dryRun: !apply }, null, 2));
+    return;
+  }
+
   const report = formatRemediationReport({
     manifest,
     recipe,

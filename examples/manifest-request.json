@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0",
+  "generatedAt": "2026-12-04T14:00:00.000Z",
+  "sourceProject": "legacy-commerce-api",
+  "targetPackage": {
+    "name": "request",
+    "declaredRange": "^2.88.2",
+    "resolvedVersion": "2.88.2",
+    "latestVersion": "2.88.2",
+    "riskScore": 65,
+    "category": "Cursed"
+  },
+  "recommendedRecipe": "request-to-fetch",
+  "targetReplacement": "Native Node 18+ fetch() with AbortController"
+}
